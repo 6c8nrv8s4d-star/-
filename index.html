@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保育お迎え管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-gray-100 p-4" x-data="app()">
+    <div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden p-6">
+        <h1 class="text-xl font-bold mb-4">お迎え管理ボード</h1>
+        
+        <div class="space-y-3 mb-6">
+            <input x-model="newName" type="text" placeholder="園児名" class="w-full border p-2 rounded">
+            <input x-model="newGuardian" type="text" placeholder="お迎えに来た人" class="w-full border p-2 rounded">
+            <button @click="addEntry()" class="w-full bg-blue-500 text-white p-2 rounded font-bold">追加</button>
+        </div>
+
+        <div class="space-y-3">
+            <template x-for="(entry, index) in entries" :key="index">
+                <div class="border p-3 rounded flex justify-between items-center" 
+                     :class="entry.status === '未対応' ? 'bg-red-50' : (entry.status === '準備中' ? 'bg-yellow-50' : 'bg-green-50')">
+                    <div>
+                        <p class="font-bold" x-text="entry.name"></p>
+                        <p class="text-sm text-gray-600" x-text="'お迎え: ' + entry.guardian"></p>
+                    </div>
+                    <select x-model="entry.status" @change="save()" class="border p-1 rounded">
+                        <option>未対応</option>
+                        <option>準備中</option>
+                        <option>引き渡し済み</option>
+                    </select>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <script>
+        function app() {
+            return {
+                newName: '',
+                newGuardian: '',
+                entries: JSON.parse(localStorage.getItem('oyakaeData') || '[]'),
+                addEntry() {
+                    if (this.newName && this.newGuardian) {
+                        this.entries.push({ name: this.newName, guardian: this.newGuardian, status: '未対応' });
+                        this.newName = ''; this.newGuardian = '';
+                        this.save();
+                    }
+                },
+                save() {
+                    localStorage.setItem('oyakaeData', JSON.stringify(this.entries));
+                }
+            }
+        }
+    </script>
+</body>
+</html>
